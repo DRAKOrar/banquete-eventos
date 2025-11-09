@@ -5,7 +5,7 @@ import { TiltDirective } from './shared/directives/tilt.directive';
 import { RevealDirective } from './shared/directives/reveal.directive';
 @Component({
   selector: 'app-root',
-  imports: [RouterOutlet, RouterLink, RouterLinkActive, NgClass, TiltDirective, RevealDirective],
+  imports: [RouterOutlet, RouterLink, RouterLinkActive, TiltDirective, RevealDirective],
   templateUrl: './app.component.html',
   styleUrl: './app.component.scss'
 })

@@ -182,9 +182,10 @@
 
   <!-- Progress Bar -->
   <div class="scroll-progress">
-    <div class="progress-bar"
-         [style.transform]="'scaleX(' + (currentScrollPosition() / (scrollContainer?.nativeElement?.scrollWidth - scrollContainer?.nativeElement?.clientWidth || 1)) + ')'">
-    </div>
+  <!-- Progress Bar -->
+<div class="scroll-progress">
+  <div class="progress-bar" [style.transform]="'scaleX(' + progress() + ')'"></div>
+</div>
   </div>
 </section>
 

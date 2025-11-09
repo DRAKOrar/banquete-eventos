@@ -188,8 +188,12 @@ export class EventosComponent implements AfterViewInit {
     return this.events.filter(e => e.category === category);
   });
 
+   progress = signal(0); // 0..1
   ngAfterViewInit() {
     this.checkScrollButtons();
+  this.updateScrollState();
+    this.scrollContainer?.nativeElement.addEventListener('scroll', () => this.updateScrollState());
+
 
     // Listener para actualizar botones al hacer scroll
     if (this.scrollContainer) {
@@ -199,6 +203,21 @@ export class EventosComponent implements AfterViewInit {
     }
   }
 
+   onScroll() { this.updateScrollState(); }
+
+
+  private updateScrollState() {
+    const el = this.scrollContainer?.nativeElement;
+    if (!el) return;
+
+    const { scrollLeft, scrollWidth, clientWidth } = el;
+    const maxScroll = Math.max(1, scrollWidth - clientWidth);
+
+    this.canScrollLeft.set(scrollLeft > 10);
+    this.canScrollRight.set(scrollLeft < scrollWidth - clientWidth - 10);
+    this.currentScrollPosition.set(scrollLeft);
+    this.progress.set(scrollLeft / maxScroll); // <-- aquí calculas el valor seguro
+  }
   // Navegar hacia la izquierda
   scrollLeft() {
     if (!this.scrollContainer) return;
