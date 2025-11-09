@@ -1,0 +1,292 @@
+<!-- Header Section -->
+<section class="events-header">
+  <div class="container">
+    <div class="header-content" appReveal revealDirection="up">
+      <span class="badge">📸 Portafolio</span>
+      <h2>Eventos <span class="gradient-text">recientes</span></h2>
+      <p class="lead">
+        Cada evento es una historia única. Explora nuestros trabajos más recientes
+        y descubre cómo transformamos sueños en realidad.
+      </p>
+    </div>
+
+    <!-- Filtros de categoría -->
+    <div class="category-filters" appReveal revealDirection="scale" [revealDelay]="200">
+      <button
+        *ngFor="let cat of categories"
+        [class.active]="selectedCategory() === cat"
+        (click)="filterByCategory(cat)"
+        class="filter-btn">
+        <span *ngIf="cat !== 'Todos'">{{getCategoryIcon(cat)}}</span>
+        {{cat}}
+      </button>
+    </div>
+
+    <!-- Indicador de scroll -->
+    <div class="scroll-hint" appReveal revealDirection="down" [revealDelay]="300">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+        <path d="M14 5L21 12M21 12L14 19M21 12H3" stroke="currentColor" stroke-width="2"/>
+      </svg>
+      <span>Desliza para ver más</span>
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+        <path d="M14 5L21 12M21 12L14 19M21 12H3" stroke="currentColor" stroke-width="2"/>
+      </svg>
+    </div>
+  </div>
+</section>
+
+<!-- Horizontal Scroll Section -->
+<section class="h-scroll-section" aria-label="Galería de eventos recientes">
+
+  <!-- Navigation Buttons -->
+  <button
+    *ngIf="canScrollLeft()"
+    class="nav-btn nav-left"
+    (click)="scrollLeft()"
+    aria-label="Ver eventos anteriores"
+    [@fadeSlide]>
+    <svg width="32" height="32" viewBox="0 0 24 24" fill="none">
+      <path d="M15 18L9 12L15 6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+    </svg>
+  </button>
+
+  <button
+    *ngIf="canScrollRight()"
+    class="nav-btn nav-right"
+    (click)="scrollRight()"
+    aria-label="Ver más eventos"
+    [@fadeSlide]>
+    <svg width="32" height="32" viewBox="0 0 24 24" fill="none">
+      <path d="M9 18L15 12L9 6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+    </svg>
+  </button>
+
+  <!-- Scroll Container -->
+  <div class="scroll-container" #scrollContainer>
+    <div class="events-row">
+
+      <!-- Event Cards -->
+      <article
+        *ngFor="let event of filteredEvents(); let i = index"
+        class="event-card"
+        [class.featured]="event.featured"
+        (click)="openEventDetails(event)"
+        appTilt
+        [tiltMax]="5"
+        [tiltScale]="1.02">
+
+        <!-- Featured Badge -->
+        <div class="featured-badge" *ngIf="event.featured">
+          <span>⭐</span>
+          <span>Destacado</span>
+        </div>
+
+        <!-- Image -->
+        <div class="card-image">
+          <img [src]="event.image" [alt]="event.title" loading="lazy" />
+          <div class="image-overlay"></div>
+
+          <!-- Category Tag -->
+          <div class="category-tag">
+            <span>{{getCategoryIcon(event.category)}}</span>
+            {{event.category}}
+          </div>
+        </div>
+
+        <!-- Content -->
+        <div class="card-content">
+          <div class="card-header">
+            <h3>{{event.title}}</h3>
+            <p class="subtitle">{{event.subtitle}}</p>
+          </div>
+
+          <div class="card-meta">
+            <div class="meta-item">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+                <rect x="3" y="6" width="18" height="15" rx="2" stroke="currentColor" stroke-width="2"/>
+                <path d="M3 10H21M8 3V6M16 3V6" stroke="currentColor" stroke-width="2"/>
+              </svg>
+              <span>{{event.date}}</span>
+            </div>
+
+            <div class="meta-item">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+                <path d="M12 21C16.4183 21 20 17.4183 20 13C20 8.58172 16.4183 5 12 5C7.58172 5 4 8.58172 4 13C4 17.4183 7.58172 21 12 21Z" stroke="currentColor" stroke-width="2"/>
+                <path d="M12 9V13L15 15" stroke="currentColor" stroke-width="2"/>
+              </svg>
+              <span>{{event.location}}</span>
+            </div>
+
+            <div class="meta-item">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+                <path d="M17 21V19C17 17.9391 16.5786 16.9217 15.8284 16.1716C15.0783 15.4214 14.0609 15 13 15H5C3.93913 15 2.92172 15.4214 2.17157 16.1716C1.42143 16.9217 1 17.9391 1 19V21" stroke="currentColor" stroke-width="2"/>
+                <circle cx="9" cy="7" r="4" stroke="currentColor" stroke-width="2"/>
+                <path d="M23 21V19C23 17.9391 22.5786 16.9217 21.8284 16.1716C21.0783 15.4214 20.0609 15 19 15H18" stroke="currentColor" stroke-width="2"/>
+                <path d="M16 3.13C16.8604 3.35031 17.623 3.85071 18.1676 4.55232C18.7122 5.25392 19.0078 6.11683 19.0078 7.005C19.0078 7.89318 18.7122 8.75608 18.1676 9.45769C17.623 10.1593 16.8604 10.6597 16 10.88" stroke="currentColor" stroke-width="2"/>
+              </svg>
+              <span>{{event.guests}} invitados</span>
+            </div>
+          </div>
+
+          <!-- Gallery Preview -->
+          <div class="gallery-preview" *ngIf="event.gallery && event.gallery.length > 0">
+            <div class="mini-gallery">
+              <img
+                *ngFor="let img of event.gallery.slice(0, 3)"
+                [src]="img"
+                [alt]="event.title"
+                loading="lazy" />
+            </div>
+            <span class="gallery-count">+{{event.gallery.length}} fotos</span>
+          </div>
+
+          <!-- CTA -->
+          <button class="view-details-btn">
+            <span>Ver detalles completos</span>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+              <path d="M5 12H19M19 12L12 5M19 12L12 19" stroke="currentColor" stroke-width="2"/>
+            </svg>
+          </button>
+        </div>
+
+        <!-- Hover effect -->
+        <div class="card-shine"></div>
+      </article>
+
+      <!-- CTA Card al final -->
+      <article class="cta-card" appTilt [tiltMax]="3">
+        <div class="cta-content">
+          <div class="cta-icon">✨</div>
+          <h3>¿Quieres que tu evento sea el próximo?</h3>
+          <p>Contáctanos y creemos juntos una experiencia inolvidable</p>
+          <button class="btn btn-primary" routerLink="/contacto">
+            <span>💬</span>
+            Planear mi evento
+          </button>
+
+          <div class="cta-stats">
+            <div class="stat">
+              <strong>500+</strong>
+              <span>Eventos realizados</span>
+            </div>
+            <div class="stat">
+              <strong>98%</strong>
+              <span>Satisfacción</span>
+            </div>
+          </div>
+        </div>
+      </article>
+
+    </div>
+  </div>
+
+  <!-- Progress Bar -->
+  <div class="scroll-progress">
+    <div class="progress-bar"
+         [style.transform]="'scaleX(' + (currentScrollPosition() / (scrollContainer?.nativeElement?.scrollWidth - scrollContainer?.nativeElement?.clientWidth || 1)) + ')'">
+    </div>
+  </div>
+</section>
+
+<!-- Stats Section -->
+<section class="events-stats">
+  <div class="container">
+    <div class="stats-grid">
+      <div class="stat-card" appReveal revealDirection="up" [revealDelay]="100">
+        <div class="stat-icon">🎉</div>
+        <div class="stat-number">{{events.length}}+</div>
+        <div class="stat-label">Eventos este año</div>
+      </div>
+
+      <div class="stat-card" appReveal revealDirection="up" [revealDelay]="200">
+        <div class="stat-icon">⭐</div>
+        <div class="stat-number">100%</div>
+        <div class="stat-label">Clientes satisfechos</div>
+      </div>
+
+      <div class="stat-card" appReveal revealDirection="up" [revealDelay]="300">
+        <div class="stat-icon">📸</div>
+        <div class="stat-number">10K+</div>
+        <div class="stat-label">Fotos capturadas</div>
+      </div>
+
+      <div class="stat-card" appReveal revealDirection="up" [revealDelay]="400">
+        <div class="stat-icon">💝</div>
+        <div class="stat-number">95%</div>
+        <div class="stat-label">Nos recomiendan</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Modal de Detalles del Evento -->
+<div class="modal-overlay" *ngIf="selectedEvent()" (click)="closeEventDetails()">
+  <div class="modal-content event-modal" (click)="$event.stopPropagation()" [@modalAnimation]>
+
+    <button class="modal-close" (click)="closeEventDetails()" aria-label="Cerrar">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+        <path d="M18 6L6 18M6 6L18 18" stroke="currentColor" stroke-width="2"/>
+      </svg>
+    </button>
+
+    <!-- Header con imagen -->
+    <div class="modal-header-image">
+      <img [src]="selectedEvent()!.image" [alt]="selectedEvent()!.title" />
+      <div class="header-overlay">
+        <span class="modal-category">
+          {{getCategoryIcon(selectedEvent()!.category)}} {{selectedEvent()!.category}}
+        </span>
+        <h2>{{selectedEvent()!.title}}</h2>
+        <p>{{selectedEvent()!.subtitle}}</p>
+      </div>
+    </div>
+
+    <!-- Información del evento -->
+    <div class="modal-body">
+      <div class="event-info-grid">
+        <div class="info-item">
+          <div class="info-icon">📅</div>
+          <div>
+            <strong>Fecha</strong>
+            <span>{{selectedEvent()!.date}}</span>
+          </div>
+        </div>
+
+        <div class="info-item">
+          <div class="info-icon">📍</div>
+          <div>
+            <strong>Ubicación</strong>
+            <span>{{selectedEvent()!.location}}</span>
+          </div>
+        </div>
+
+        <div class="info-item">
+          <div class="info-icon">👥</div>
+          <div>
+            <strong>Invitados</strong>
+            <span>{{selectedEvent()!.guests}} personas</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Galería -->
+      <div class="modal-gallery" *ngIf="selectedEvent()!.gallery">
+        <h3>Galería del evento</h3>
+        <div class="gallery-grid">
+          <img
+            *ngFor="let img of selectedEvent()!.gallery"
+            [src]="img"
+            [alt]="selectedEvent()!.title" />
+        </div>
+      </div>
+
+      <!-- CTA -->
+      <div class="modal-cta">
+        <p>¿Te gustaría un evento similar?</p>
+        <button class="btn btn-primary btn-large" routerLink="/contacto" (click)="closeEventDetails()">
+          Solicitar cotización
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

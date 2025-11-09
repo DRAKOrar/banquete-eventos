@@ -1,0 +1,27 @@
+<section class="wrap">
+  <h2>Contacto</h2>
+  <p class="lead">Luego conectamos EmailJS para enviar al correo del dueño.</p>
+
+  <form class="form">
+    <label>Nombre
+      <input [(ngModel)]="nombre" name="nombre" required placeholder="Tu nombre">
+    </label>
+
+    <label>Correo
+      <input [(ngModel)]="email" name="email" type="email" placeholder="tu@correo.com">
+    </label>
+
+    <label>Teléfono
+      <input [(ngModel)]="telefono" name="telefono" placeholder="+57 300...">
+    </label>
+
+    <label>Mensaje
+      <textarea [(ngModel)]="mensaje" name="mensaje" rows="4" placeholder="Cuéntanos sobre tu evento"></textarea>
+    </label>
+
+    <div class="actions">
+      <button type="button" class="btn slide" (click)="abrirWhatsApp()">Enviar por WhatsApp</button>
+      <a class="link-underline" routerLink="/">Volver al inicio</a>
+    </div>
+  </form>
+</section>

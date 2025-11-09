@@ -1,0 +1,10 @@
+.wrap{ padding:2rem 1.2rem; }
+.lead{ color:var(--text-muted); }
+.tiers{ display:grid; grid-template-columns: repeat(3, 1fr); gap:16px; margin-top:1rem; }
+.tier{
+  background:#fff; border-radius:16px; padding:1.2rem; border:1px solid #e5e7eb; box-shadow:var(--shadow);
+  transition: transform .25s cubic-bezier(.2,.8,.2,1);
+}
+.tier:hover{ transform: translateY(-4px) scale(1.01); }
+.featured{ border-color:var(--brand-4); box-shadow:0 16px 44px rgba(191,9,47,.18); }
+@media (max-width:960px){ .tiers{ grid-template-columns: 1fr; } }

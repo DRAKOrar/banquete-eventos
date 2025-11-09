@@ -1,0 +1,285 @@
+<!-- Hero de Servicios -->
+<section class="services-hero">
+  <div class="hero-background"></div>
+  <div class="container">
+    <div class="hero-content" appReveal revealDirection="up">
+      <span class="badge">🎯 Nuestros Servicios</span>
+      <h1>
+        Todo lo que necesitas para tu
+        <span class="gradient-text">evento perfecto</span>
+      </h1>
+      <p class="lead">
+        Catering integral, decoración personalizada, ambientación única, logística
+        impecable y mucho más. Servicios premium que transforman momentos en recuerdos eternos.
+      </p>
+
+      <div class="hero-stats">
+        <div class="stat" appReveal revealDirection="scale" [revealDelay]="100">
+          <span class="stat-number">15+</span>
+          <span class="stat-label">Servicios</span>
+        </div>
+        <div class="stat" appReveal revealDirection="scale" [revealDelay]="200">
+          <span class="stat-number">100%</span>
+          <span class="stat-label">Personalizable</span>
+        </div>
+        <div class="stat" appReveal revealDirection="scale" [revealDelay]="300">
+          <span class="stat-number">24/7</span>
+          <span class="stat-label">Soporte</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Scroll down indicator -->
+  <div class="scroll-arrow" appReveal revealDirection="down" [revealDelay]="400">
+    <span>Explorar servicios</span>
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+      <path d="M12 5V19M12 19L5 12M12 19L19 12" stroke="currentColor" stroke-width="2"/>
+    </svg>
+  </div>
+</section>
+
+<!-- Grid de Servicios Principal -->
+<section class="services-grid-section">
+  <div class="container">
+
+    <!-- Intro -->
+    <div class="section-intro" appReveal>
+      <h2>Servicios <span class="highlight">premium</span> para cada ocasión</h2>
+      <p>Selecciona un servicio para conocer todos los detalles</p>
+    </div>
+
+    <!-- Grid de Cards -->
+    <div class="services-grid">
+      <article
+        *ngFor="let service of services; let i = index"
+        class="service-card"
+        [class.selected]="selectedService() === service.id"
+        [class.popular]="service.popular"
+        (click)="selectService(service.id)"
+        (mouseenter)="onCardHover(service.id)"
+        (mouseleave)="onCardHover(null)"
+        appReveal
+        revealDirection="up"
+        [revealDelay]="i * 100"
+        appTilt
+        [tiltMax]="6"
+        [tiltScale]="1.02">
+
+        <!-- Badge popular -->
+        <div class="popular-badge" *ngIf="service.popular">
+          <span>⭐ Más solicitado</span>
+        </div>
+
+        <!-- Background gradient -->
+        <div class="card-gradient" [style.background]="service.gradient"></div>
+
+        <!-- Imagen de fondo -->
+        <div class="card-bg-image" [style.backgroundImage]="'url(' + service.image + ')'"></div>
+
+        <!-- Contenido -->
+        <div class="card-content">
+          <div class="card-icon">
+            <span>{{service.icon}}</span>
+          </div>
+
+          <h3>{{service.title}}</h3>
+          <p class="card-description">{{service.description}}</p>
+
+          <div class="card-footer">
+            <span class="view-details">
+              Ver detalles
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+                <path d="M5 12H19M19 12L12 5M19 12L12 19" stroke="currentColor" stroke-width="2"/>
+              </svg>
+            </span>
+          </div>
+        </div>
+
+        <!-- Hover effect overlay -->
+        <div class="card-hover-overlay"></div>
+      </article>
+    </div>
+
+    <!-- Panel de detalles expandido -->
+    <div
+      class="service-detail-panel"
+      *ngIf="selectedService()"
+      [@expandCollapse]>
+
+      <button class="close-btn" (click)="selectService('')" aria-label="Cerrar">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+          <path d="M18 6L6 18M6 6L18 18" stroke="currentColor" stroke-width="2"/>
+        </svg>
+      </button>
+
+      <div class="detail-content">
+        <div class="detail-image">
+          <img [src]="getSelectedServiceData()?.image" [alt]="getSelectedServiceData()?.title" />
+          <div class="image-overlay"></div>
+        </div>
+
+        <div class="detail-info">
+          <span class="detail-icon">{{getSelectedServiceData()?.icon}}</span>
+          <h3>{{getSelectedServiceData()?.title}}</h3>
+          <p class="detail-description">{{getSelectedServiceData()?.description}}</p>
+
+          <div class="features-grid">
+            <h4>✨ Incluye:</h4>
+            <ul class="features-list">
+              <li *ngFor="let feature of getSelectedServiceData()?.features">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+                  <path d="M5 13L9 17L19 7" stroke="#4ade80" stroke-width="2"/>
+                </svg>
+                {{feature}}
+              </li>
+            </ul>
+          </div>
+
+          <div class="detail-actions">
+            <button class="btn btn-primary" routerLink="/contacto">
+              <span>💬</span> Cotizar este servicio
+            </button>
+            <button class="btn btn-outline" routerLink="/paquetes">
+              <span>🎁</span> Ver paquetes
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Nuestro Proceso -->
+<section class="process-section">
+  <div class="container">
+    <div class="section-header" appReveal>
+      <span class="section-badge">📍 Cómo trabajamos</span>
+      <h2>Un proceso simple y <span class="gradient-text">transparente</span></h2>
+      <p>De la idea a la realidad en 4 pasos</p>
+    </div>
+
+    <div class="process-timeline">
+      <div
+        *ngFor="let step of process; let i = index"
+        class="process-step"
+        appReveal
+        revealDirection="up"
+        [revealDelay]="i * 150">
+
+        <div class="step-number">
+          <span>{{step.step}}</span>
+        </div>
+
+        <div class="step-content">
+          <div class="step-icon">{{step.icon}}</div>
+          <h4>{{step.title}}</h4>
+          <p>{{step.description}}</p>
+        </div>
+
+        <div class="step-connector" *ngIf="i < process.length - 1"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Servicios Adicionales -->
+<section class="addons-section">
+  <div class="container">
+    <div class="section-header" appReveal>
+      <span class="section-badge">➕ Extras</span>
+      <h2>Complementa tu <span class="gradient-text">experiencia</span></h2>
+      <p>Servicios adicionales para hacer tu evento aún más especial</p>
+    </div>
+
+    <div class="addons-grid">
+      <div
+        *ngFor="let addon of addons; let i = index"
+        class="addon-card"
+        appReveal
+        revealDirection="scale"
+        [revealDelay]="i * 80"
+        appTilt
+        [tiltMax]="4">
+
+        <div class="addon-icon">{{addon.icon}}</div>
+        <h4>{{addon.name}}</h4>
+        <p>{{addon.description}}</p>
+        <div class="addon-price">{{addon.price}}</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA Section -->
+<section class="services-cta" appReveal>
+  <div class="cta-background"></div>
+  <div class="container">
+    <div class="cta-content">
+      <span class="cta-icon">🎉</span>
+      <h2>¿Listo para crear algo extraordinario?</h2>
+      <p>Contáctanos y diseñemos juntos el evento de tus sueños</p>
+
+      <div class="cta-buttons">
+        <button class="btn btn-large btn-white" routerLink="/contacto">
+          Solicitar cotización
+        </button>
+        <button class="btn btn-large btn-outline-white" routerLink="/paquetes">
+          Ver paquetes completos
+        </button>
+      </div>
+
+      <div class="cta-features">
+        <div class="feature-item">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+            <path d="M5 13L9 17L19 7" stroke="currentColor" stroke-width="2"/>
+          </svg>
+          <span>Cotización sin compromiso</span>
+        </div>
+        <div class="feature-item">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+            <path d="M5 13L9 17L19 7" stroke="currentColor" stroke-width="2"/>
+          </svg>
+          <span>Respuesta en 24 horas</span>
+        </div>
+        <div class="feature-item">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+            <path d="M5 13L9 17L19 7" stroke="currentColor" stroke-width="2"/>
+          </svg>
+          <span>Asesoría personalizada</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Floating elements -->
+  <div class="floating-elements">
+    <div class="float-element element-1"></div>
+    <div class="float-element element-2"></div>
+    <div class="float-element element-3"></div>
+  </div>
+</section>
+
+<!-- FAQ Rápidas -->
+<section class="quick-faq">
+  <div class="container">
+    <div class="section-header" appReveal>
+      <h3>Preguntas frecuentes</h3>
+    </div>
+
+    <div class="faq-grid">
+      <div class="faq-item" appReveal revealDirection="up" [revealDelay]="100">
+        <h4>¿Puedo contratar servicios individuales?</h4>
+        <p>Sí, puedes contratar cada servicio por separado o crear un paquete personalizado.</p>
+      </div>
+      <div class="faq-item" appReveal revealDirection="up" [revealDelay]="200">
+        <h4>¿Incluyen los servicios todos los materiales?</h4>
+        <p>Sí, todos nuestros servicios incluyen materiales, personal y equipos necesarios.</p>
+      </div>
+      <div class="faq-item" appReveal revealDirection="up" [revealDelay]="300">
+        <h4>¿Trabajan en cualquier ubicación?</h4>
+        <p>Sí, nos adaptamos a cualquier locación dentro y fuera de la ciudad.</p>
+      </div>
+    </div>
+  </div>
+</section>
