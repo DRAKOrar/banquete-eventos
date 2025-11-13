@@ -1,5 +1,16 @@
-<!-- Header Section -->
+<!-- Header Section con Video Background -->
 <section class="events-header">
+  <!-- Video Background -->
+  <div class="video-background">
+    <video autoplay muted loop playsinline>
+      <source src="assets/videos/events-hero.mp4" type="video/mp4">
+      <source src="assets/videos/events-hero.webm" type="video/webm">
+      <!-- Fallback image -->
+      <img src="https://images.unsplash.com/photo-1492684223066-81342ee5ff30?q=80&w=2070" alt="Events background">
+    </video>
+    <div class="video-overlay"></div>
+  </div>
+
   <div class="container">
     <div class="header-content" appReveal revealDirection="up">
       <span class="badge">📸 Portafolio</span>
@@ -8,6 +19,22 @@
         Cada evento es una historia única. Explora nuestros trabajos más recientes
         y descubre cómo transformamos sueños en realidad.
       </p>
+    </div>
+
+    <!-- Stats rápidas -->
+    <div class="header-stats" appReveal revealDirection="scale" [revealDelay]="100">
+      <div class="stat">
+        <strong>{{events.length}}+</strong>
+        <span>Eventos realizados</span>
+      </div>
+      <div class="stat">
+        <strong>100%</strong>
+        <span>Clientes satisfechos</span>
+      </div>
+      <div class="stat">
+        <strong>15+</strong>
+        <span>Categorías</span>
+      </div>
     </div>
 
     <!-- Filtros de categoría -->
@@ -19,28 +46,63 @@
         class="filter-btn">
         <span *ngIf="cat !== 'Todos'">{{getCategoryIcon(cat)}}</span>
         {{cat}}
+        <span class="filter-count" *ngIf="cat !== 'Todos'">
+          ({{getCategoryCount(cat)}})
+        </span>
       </button>
     </div>
 
+    <!-- Search y View Toggle -->
+    <div class="header-controls" appReveal revealDirection="down" [revealDelay]="300">
+      <div class="search-box">
+  <input
+    type="text"
+    [value]="searchQuery"
+    (input)="searchQuery = $any($event.target).value; onSearchChange()"
+    placeholder="🔍 Buscar eventos...">
+</div>
+      <div class="view-toggle">
+        <button
+          [class.active]="viewMode() === 'grid'"
+          (click)="viewMode.set('grid')"
+          class="view-btn">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+            <rect x="3" y="3" width="7" height="7" rx="1" stroke="currentColor" stroke-width="2"/>
+            <rect x="14" y="3" width="7" height="7" rx="1" stroke="currentColor" stroke-width="2"/>
+            <rect x="3" y="14" width="7" height="7" rx="1" stroke="currentColor" stroke-width="2"/>
+            <rect x="14" y="14" width="7" height="7" rx="1" stroke="currentColor" stroke-width="2"/>
+          </svg>
+        </button>
+        <button
+          [class.active]="viewMode() === 'list'"
+          (click)="viewMode.set('list')"
+          class="view-btn">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+            <path d="M3 12H21M3 6H21M3 18H21" stroke="currentColor" stroke-width="2"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+
     <!-- Indicador de scroll -->
-    <div class="scroll-hint" appReveal revealDirection="down" [revealDelay]="300">
+    <div class="scroll-hint" appReveal revealDirection="down" [revealDelay]="400">
       <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
-        <path d="M14 5L21 12M21 12L14 19M21 12H3" stroke="currentColor" stroke-width="2"/>
+        <path d="M12 5V19M12 19L5 12M12 19L19 12" stroke="currentColor" stroke-width="2"/>
       </svg>
-      <span>Desliza para ver más</span>
+      <span>Explora nuestros eventos</span>
       <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
-        <path d="M14 5L21 12M21 12L14 19M21 12H3" stroke="currentColor" stroke-width="2"/>
+        <path d="M12 5V19M12 19L5 12M12 19L19 12" stroke="currentColor" stroke-width="2"/>
       </svg>
     </div>
   </div>
 </section>
 
 <!-- Horizontal Scroll Section -->
-<section class="h-scroll-section" aria-label="Galería de eventos recientes">
+<section class="h-scroll-section" aria-label="Galería de eventos recientes" [class.list-view]="viewMode() === 'list'">
 
   <!-- Navigation Buttons -->
   <button
-    *ngIf="canScrollLeft()"
+    *ngIf="canScrollLeft() && viewMode() === 'grid'"
     class="nav-btn nav-left"
     (click)="scrollLeft()"
     aria-label="Ver eventos anteriores"
@@ -51,7 +113,7 @@
   </button>
 
   <button
-    *ngIf="canScrollRight()"
+    *ngIf="canScrollRight() && viewMode() === 'grid'"
     class="nav-btn nav-right"
     (click)="scrollRight()"
     aria-label="Ver más eventos"
@@ -62,18 +124,19 @@
   </button>
 
   <!-- Scroll Container -->
-  <div class="scroll-container" #scrollContainer>
-    <div class="events-row">
+  <div class="scroll-container" #scrollContainer (scroll)="onScroll()">
+    <div class="events-row" [class.list-layout]="viewMode() === 'list'">
 
       <!-- Event Cards -->
       <article
         *ngFor="let event of filteredEvents(); let i = index"
         class="event-card"
         [class.featured]="event.featured"
+        [class.list-card]="viewMode() === 'list'"
         (click)="openEventDetails(event)"
         appTilt
-        [tiltMax]="5"
-        [tiltScale]="1.02">
+        [tiltMax]="viewMode() === 'grid' ? 5 : 0"
+        [tiltScale]="viewMode() === 'grid' ? 1.02 : 1">
 
         <!-- Featured Badge -->
         <div class="featured-badge" *ngIf="event.featured">
@@ -90,6 +153,16 @@
           <div class="category-tag">
             <span>{{getCategoryIcon(event.category)}}</span>
             {{event.category}}
+          </div>
+
+          <!-- Quick Actions -->
+          <div class="quick-actions">
+            <button class="quick-btn" (click)="$event.stopPropagation(); toggleFavorite(event.id)">
+              <span [class.favorited]="isFavorited(event.id)">❤️</span>
+            </button>
+            <button class="quick-btn" (click)="$event.stopPropagation(); shareEvent(event)">
+              <span>↗️</span>
+            </button>
           </div>
         </div>
 
@@ -154,15 +227,21 @@
       </article>
 
       <!-- CTA Card al final -->
-      <article class="cta-card" appTilt [tiltMax]="3">
+      <article class="cta-card" appTilt [tiltMax]="3" [class.list-cta]="viewMode() === 'list'">
         <div class="cta-content">
           <div class="cta-icon">✨</div>
           <h3>¿Quieres que tu evento sea el próximo?</h3>
           <p>Contáctanos y creemos juntos una experiencia inolvidable</p>
-          <button class="btn btn-primary" routerLink="/contacto">
-            <span>💬</span>
-            Planear mi evento
-          </button>
+          <div class="cta-buttons">
+            <button class="btn btn-primary" routerLink="/contacto">
+              <span>💬</span>
+              Planear mi evento
+            </button>
+            <button class="btn btn-outline" (click)="toggleChatbot()">
+              <span>🤖</span>
+              Consultar con IA
+            </button>
+          </div>
 
           <div class="cta-stats">
             <div class="stat">
@@ -173,6 +252,10 @@
               <strong>98%</strong>
               <span>Satisfacción</span>
             </div>
+            <div class="stat">
+              <strong>24/7</strong>
+              <span>Soporte</span>
+            </div>
           </div>
         </div>
       </article>
@@ -181,22 +264,59 @@
   </div>
 
   <!-- Progress Bar -->
-  <div class="scroll-progress">
-  <!-- Progress Bar -->
-<div class="scroll-progress">
-  <div class="progress-bar" [style.transform]="'scaleX(' + progress() + ')'"></div>
-</div>
+  <div class="scroll-progress" *ngIf="viewMode() === 'grid'">
+    <div class="progress-bar" [style.transform]="'scaleX(' + progress() + ')'"></div>
   </div>
 </section>
 
-<!-- Stats Section -->
+<!-- Eventos Destacados -->
+<section class="featured-events" *ngIf="featuredEvents().length > 0">
+  <div class="container">
+    <div class="section-header" appReveal>
+      <span class="section-badge">⭐ Destacados</span>
+      <h2>Eventos <span class="gradient-text">excepcionales</span></h2>
+      <p>Nuestros trabajos más memorables y creativos</p>
+    </div>
+
+    <div class="featured-grid">
+      <div
+        *ngFor="let event of featuredEvents(); let i = index"
+        class="featured-card"
+        [style.animation-delay]="i * 200 + 'ms'"
+        (click)="openEventDetails(event)"
+        appReveal
+        revealDirection="up"
+        [revealDelay]="i * 150">
+
+        <div class="featured-image">
+          <img [src]="event.image" [alt]="event.title" />
+          <div class="featured-overlay">
+            <span class="featured-badge">Evento Destacado</span>
+          </div>
+        </div>
+
+        <div class="featured-content">
+          <h3>{{event.title}}</h3>
+          <p>{{event.subtitle}}</p>
+          <div class="featured-meta">
+            <span>{{getCategoryIcon(event.category)}} {{event.category}}</span>
+            <span>📍 {{event.location}}</span>
+            <span>👥 {{event.guests}} invitados</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Stats Section Mejorada -->
 <section class="events-stats">
   <div class="container">
     <div class="stats-grid">
       <div class="stat-card" appReveal revealDirection="up" [revealDelay]="100">
         <div class="stat-icon">🎉</div>
-        <div class="stat-number">{{events.length}}+</div>
-        <div class="stat-label">Eventos este año</div>
+        <div class="stat-number">{{events.length}}</div>
+        <div class="stat-label">Eventos realizados</div>
       </div>
 
       <div class="stat-card" appReveal revealDirection="up" [revealDelay]="200">
@@ -207,7 +327,7 @@
 
       <div class="stat-card" appReveal revealDirection="up" [revealDelay]="300">
         <div class="stat-icon">📸</div>
-        <div class="stat-number">10K+</div>
+        <div class="stat-number">{{totalPhotos()}}</div>
         <div class="stat-label">Fotos capturadas</div>
       </div>
 
@@ -217,10 +337,115 @@
         <div class="stat-label">Nos recomiendan</div>
       </div>
     </div>
+
+    <!-- Interactive Stats -->
+    <div class="interactive-stats" appReveal revealDirection="up" [revealDelay]="500">
+      <h3>Nuestro impacto en números</h3>
+      <div class="stats-bars">
+        <div class="stat-bar">
+          <label>Bodas realizadas</label>
+          <div class="bar-container">
+            <div class="bar-fill" [style.width]="getCategoryPercentage('Boda') + '%'"></div>
+            <span>{{getCategoryPercentage('Boda')}}%</span>
+          </div>
+        </div>
+        <div class="stat-bar">
+          <label>Eventos corporativos</label>
+          <div class="bar-container">
+            <div class="bar-fill" [style.width]="getCategoryPercentage('Corporativo') + '%'"></div>
+            <span>{{getCategoryPercentage('Corporativo')}}%</span>
+          </div>
+        </div>
+        <div class="stat-bar">
+          <label>Celebraciones familiares</label>
+          <div class="bar-container">
+            <div class="bar-fill" [style.width]="getCategoryPercentage('Cumpleaños') + '%'"></div>
+            <span>{{getCategoryPercentage('Cumpleaños')}}%</span>
+          </div>
+        </div>
+      </div>
+    </div>
   </div>
 </section>
 
-<!-- Modal de Detalles del Evento -->
+<!-- Testimonios de Eventos -->
+<section class="event-testimonials">
+  <div class="container">
+    <div class="section-header" appReveal>
+      <span class="section-badge">💬 Testimonios</span>
+      <h2>Lo que dicen nuestros <span class="gradient-text">clientes</span></h2>
+    </div>
+
+    <div class="testimonials-slider">
+      <button class="slider-btn prev" (click)="prevTestimonial()">‹</button>
+
+      <div class="testimonials-track" [style.transform]="'translateX(-' + currentTestimonial() * 100 + '%)'">
+        <div *ngFor="let testimonial of eventTestimonials" class="testimonial-slide">
+          <div class="testimonial-card">
+            <div class="testimonial-content">
+              <div class="testimonial-meta">
+                <span class="event-type">{{testimonial.eventType}}</span>
+                <div class="stars">
+                  <span *ngFor="let star of [1,2,3,4,5]">⭐</span>
+                </div>
+              </div>
+              <p class="testimonial-text">"{{testimonial.text}}"</p>
+              <div class="testimonial-author">
+                <strong>{{testimonial.author}}</strong>
+                <span>{{testimonial.event}}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <button class="slider-btn next" (click)="nextTestimonial()">›</button>
+    </div>
+  </div>
+</section>
+
+<!-- Chatbot Integrado -->
+<div class="chatbot-widget" [class.active]="chatbotOpen()">
+  <div class="chatbot-header" (click)="toggleChatbot()">
+    <span>🤖 Asistente de Eventos</span>
+    <span class="chatbot-toggle">{{ chatbotOpen() ? '−' : '+' }}</span>
+    <span class="chatbot-status" [class.online]="isOnline">●</span>
+  </div>
+
+  <div class="chatbot-messages" #chatbotMessages>
+    <div *ngFor="let msg of chatMessages"
+         [class]="'chat-message ' + msg.type">
+      <div class="message-bubble">
+        {{ msg.text }}
+        <span class="message-time">{{ msg.timestamp | date:'HH:mm' }}</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="chatbot-input" *ngIf="chatbotOpen()">
+    <input
+      type="text"
+      [(ngModel)]="chatInput"
+      placeholder="Pregunta sobre eventos..."
+      (keyup.enter)="sendChatMessage()"
+      #chatInputElement>
+    <button (click)="sendChatMessage()" class="send-btn">➤</button>
+  </div>
+
+  <div class="chatbot-quick-actions" *ngIf="chatbotOpen()">
+    <button class="quick-action" (click)="quickAction('precios')">
+      💰 Consultar precios
+    </button>
+    <button class="quick-action" (click)="quickAction('disponibilidad')">
+      📅 Consultar fechas
+    </button>
+    <button class="quick-action" (click)="quickAction('categorias')">
+      🎯 Ver categorías
+    </button>
+  </div>
+</div>
+
+<!-- Modal de Detalles del Evento Mejorado -->
 <div class="modal-overlay" *ngIf="selectedEvent()" (click)="closeEventDetails()">
   <div class="modal-content event-modal" (click)="$event.stopPropagation()" [@modalAnimation]>
 
@@ -239,6 +464,22 @@
         </span>
         <h2>{{selectedEvent()!.title}}</h2>
         <p>{{selectedEvent()!.subtitle}}</p>
+
+        <!-- Action Buttons -->
+        <div class="modal-actions">
+          <button class="action-btn" (click)="toggleFavorite(selectedEvent()!.id)">
+            <span [class.favorited]="isFavorited(selectedEvent()!.id)">❤️</span>
+            Favorito
+          </button>
+          <button class="action-btn" (click)="shareEvent(selectedEvent()!)">
+            <span>↗️</span>
+            Compartir
+          </button>
+          <button class="action-btn" (click)="downloadEventInfo(selectedEvent()!)">
+            <span>📥</span>
+            Descargar
+          </button>
+        </div>
       </div>
     </div>
 
@@ -268,6 +509,25 @@
             <span>{{selectedEvent()!.guests}} personas</span>
           </div>
         </div>
+
+        <div class="info-item">
+          <div class="info-icon">⏱️</div>
+          <div>
+            <strong>Duración</strong>
+            <span>6 horas aprox.</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Servicios Incluidos -->
+      <div class="services-included">
+        <h3>✨ Servicios Incluidos</h3>
+        <div class="services-grid">
+          <div class="service-item" *ngFor="let service of getEventServices(selectedEvent()!.category)">
+            <span class="service-icon">{{service.icon}}</span>
+            <span>{{service.name}}</span>
+          </div>
+        </div>
       </div>
 
       <!-- Galería -->
@@ -275,19 +535,44 @@
         <h3>Galería del evento</h3>
         <div class="gallery-grid">
           <img
-            *ngFor="let img of selectedEvent()!.gallery"
+            *ngFor="let img of selectedEvent()!.gallery; let i = index"
             [src]="img"
-            [alt]="selectedEvent()!.title" />
+            [alt]="selectedEvent()!.title"
+            (click)="openLightbox(i)" />
         </div>
       </div>
 
       <!-- CTA -->
       <div class="modal-cta">
-        <p>¿Te gustaría un evento similar?</p>
-        <button class="btn btn-primary btn-large" routerLink="/contacto" (click)="closeEventDetails()">
-          Solicitar cotización
-        </button>
+        <div class="cta-content">
+          <h3>¿Te gustó este evento?</h3>
+          <p>Podemos crear una experiencia similar o mejor para ti</p>
+          <div class="cta-buttons">
+            <button class="btn btn-primary btn-large" routerLink="/contacto" (click)="closeEventDetails()">
+              Solicitar cotización
+            </button>
+            <button class="btn btn-outline" (click)="toggleChatbot()">
+              🤖 Consultar con IA
+            </button>
+          </div>
+        </div>
       </div>
+    </div>
+  </div>
+</div>
+
+<!-- Lightbox para galería -->
+<div class="lightbox-overlay" *ngIf="lightboxOpen" (click)="closeLightbox()">
+  <div class="lightbox-content" (click)="$event.stopPropagation()">
+    <button class="lightbox-close" (click)="closeLightbox()">×</button>
+    <button class="lightbox-nav prev" (click)="prevImage()">‹</button>
+
+    <img [src]="selectedEvent()!.gallery![currentImageIndex]" [alt]="selectedEvent()!.title" />
+
+    <button class="lightbox-nav next" (click)="nextImage()">›</button>
+
+    <div class="lightbox-info">
+      <span>{{currentImageIndex + 1}} / {{selectedEvent()!.gallery!.length}}</span>
     </div>
   </div>
 </div>

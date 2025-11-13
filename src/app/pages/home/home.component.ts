@@ -321,7 +321,7 @@ export class HomeComponent implements OnInit, AfterViewInit {
       } else if (userMessage.includes('disponibilidad') || userMessage.includes('fecha')) {
         response = '📅 Tenemos disponibilidad para los próximos 6 meses. ¿Tienes alguna fecha específica en mente? Puedes usar nuestra calculadora en la página para una cotización instantánea.';
       } else if (userMessage.includes('contacto') || userMessage.includes('teléfono') || userMessage.includes('whatsapp')) {
-        response = 'Puedes contactarnos:\n\n📞 Teléfono: +57 300 123 4567\n💬 WhatsApp: https://wa.me/573001234567\n📧 Email: eventos@tuempresa.com\n\n¿Prefieres que te contacte un asesor ahora?';
+        response = 'Puedes contactarnos:\n\n📞 Teléfono: +57 300 123 4567\n💬 WhatsApp: https://wa.me/573235162298\n📧 Email: eventos@tuempresa.com\n\n¿Prefieres que te contacte un asesor ahora?';
       } else if (userMessage.includes('gracias') || userMessage.includes('thanks')) {
         response = '¡De nada! 😊 Estoy aquí para ayudarte. ¿Hay algo más en lo que pueda asistirte para tu evento?';
       } else {
@@ -402,7 +402,6 @@ export class HomeComponent implements OnInit, AfterViewInit {
     }
   }
 
-  // Método de envío de formulario mejorado
   async submitQuickContact() {
     const { name, phone, email, eventType, date, guests, budget, message } = this.quickContact;
 
@@ -427,7 +426,7 @@ export class HomeComponent implements OnInit, AfterViewInit {
         `💬 Mensaje: ${message || 'Sin mensaje adicional'}\n\n` +
         `*Cotización generada desde la web*`;
 
-      const whatsappNumber = '573001234567'; // Reemplaza con tu número
+      const whatsappNumber = '573235162298'; // Reemplaza con tu número
       const whatsappUrl = `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(whatsappMsg)}`;
 
       // Mensaje para Email
@@ -466,7 +465,7 @@ export class HomeComponent implements OnInit, AfterViewInit {
   openWhatsApp() {
     const { name, phone } = this.quickContact;
     const message = `Hola, soy ${name}. Acabo de enviar una solicitud de cotización. Mi teléfono es ${phone}`;
-    const whatsappUrl = `https://wa.me/573001234567?text=${encodeURIComponent(message)}`;
+    const whatsappUrl = `https://wa.me/573235162298?text=${encodeURIComponent(message)}`;
     window.open(whatsappUrl, '_blank');
   }
 
